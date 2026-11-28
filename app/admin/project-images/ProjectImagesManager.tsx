@@ -183,8 +183,24 @@ export default function ProjectImagesManager({
 async function deleteStorageFile(imageUrl: string) {
   try {
     const url = new URL(imageUrl);
-    const marker = "/storage/v1/object/public/project-images/";
 
+    // Cloudinary images: delete through the server route
+    if (url.hostname === "res.cloudinary.com") {
+      const res = await fetch("/api/cloudinary-delete", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ url: imageUrl }),
+      });
+
+      if (!res.ok) {
+        return { storageError: "Could not delete the image from Cloudinary." };
+      }
+
+      return { storageError: null };
+    }
+
+    // Old Supabase Storage images
+    const marker = "/storage/v1/object/public/project-images/";
     const index = url.pathname.indexOf(marker);
 
     if (index === -1) {
@@ -204,7 +220,7 @@ async function deleteStorageFile(imageUrl: string) {
     };
   } catch {
     return {
-      storageError: "Could not determine the Storage file path.",
+      storageError: "Could not determine the image file path.",
     };
   }
 }

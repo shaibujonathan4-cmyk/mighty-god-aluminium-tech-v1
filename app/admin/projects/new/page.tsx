@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import AdminSidebar from "@/components/AdminSidebar";
 import { supabase } from "@/lib/supabase";
+import { uploadToCloudinary } from "@/lib/cloudinary-upload";
 
 const categories = [
   "Aluminium Windows",
@@ -85,37 +86,26 @@ export default function NewProjectPage() {
     }
 
     if (image) {
-      const extension =
-        image.name.split(".").pop()?.toLowerCase() || "jpg";
+      let imageUrl: string;
 
-      const filePath = `${project.id}/${crypto.randomUUID()}.${extension}`;
-
-      const { error: uploadError } = await supabase.storage
-        .from("project-images")
-        .upload(filePath, image, {
-          cacheControl: "3600",
-          upsert: false,
-        });
-
-      if (uploadError) {
+      try {
+        const uploaded = await uploadToCloudinary(image);
+        imageUrl = uploaded.url;
+      } catch (err) {
         setError(
-          `Project was created, but the image upload failed: ${uploadError.message}`
+          `Project was created, but the image upload failed: ${
+            err instanceof Error ? err.message : "Upload failed"
+          }`
         );
         setSaving(false);
         return;
       }
 
-      const {
-        data: { publicUrl },
-      } = supabase.storage
-        .from("project-images")
-        .getPublicUrl(filePath);
-
       const { error: imageError } = await supabase
         .from("project_images")
         .insert({
           project_id: project.id,
-          image_url: publicUrl,
+          image_url: imageUrl,
           alt_text: title.trim(),
           display_order: 0,
         });
@@ -206,7 +196,7 @@ export default function NewProjectPage() {
                   onChange={(event) =>
                     setImage(event.target.files?.[0] ?? null)
                   }
-                  className="block w-full text-sm text-[#999999] file:mr-4 file:border-0 file:bg-[#1a1a1a] file:px-4 file:py-2.5 file:text-xs file:font-semibold file-uppercase file:tracking-[0.12em] file:text-white hover:file:bg-[#222222]"
+                  className="block w-full text-sm text-[#999999] file:mr-4 file:border-0 file:bg-[#1a1a1a] file:px-4 file:py-2.5 file:text-xs file:font-semibold file:uppercase file:tracking-[0.12em] file:text-white hover:file:bg-[#222222]"
                 />
 
                 {image && (

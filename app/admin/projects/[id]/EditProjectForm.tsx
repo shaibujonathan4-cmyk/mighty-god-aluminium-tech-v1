@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
+import { uploadToCloudinary } from "@/lib/cloudinary-upload";
 
 const categories = [
   "Aluminium Windows",
@@ -68,33 +69,22 @@ export default function EditProjectForm({
     setUploadingImage(true);
     setMessage("");
 
-    const extension = image.name.split(".").pop()?.toLowerCase() || "jpg";
-    const filePath = `${project.id}/${crypto.randomUUID()}.${extension}`;
+    let imageUrl: string;
 
-    const { error: uploadError } = await supabase.storage
-      .from("project-images")
-      .upload(filePath, image, {
-        cacheControl: "3600",
-        upsert: false,
-      });
-
-    if (uploadError) {
-      setMessage(uploadError.message);
+    try {
+      const uploaded = await uploadToCloudinary(image);
+      imageUrl = uploaded.url;
+    } catch (err) {
+      setMessage(err instanceof Error ? err.message : "Upload failed");
       setUploadingImage(false);
       return;
     }
-
-    const {
-      data: { publicUrl },
-    } = supabase.storage
-      .from("project-images")
-      .getPublicUrl(filePath);
 
     const { error: imageError } = await supabase
       .from("project_images")
       .insert({
         project_id: project.id,
-        image_url: publicUrl,
+        image_url: imageUrl,
         alt_text: title.trim(),
         display_order: 0,
       });
@@ -105,7 +95,7 @@ export default function EditProjectForm({
       return;
     }
 
-    setCurrentImage(publicUrl);
+    setCurrentImage(imageUrl);
     setImage(null);
     setMessage("Image uploaded successfully.");
     setUploadingImage(false);

@@ -24,3 +24,35 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+
+/* Keep the site dark regardless of device theme */
+body {
+  background: #080808;
+  color: #ffffff;
+}
+
+/* Keep the site dark regardless of device theme */
+body {
+  background: #080808;
+  color: #ffffff;
+}
+
+/* Site-wide content container */
+.container {
+  width: 100%;
+  max-width: 1200px;
+  margin-inline: auto;
+  padding-inline: 1.25rem;
+}
+
+@media (min-width: 768px) {
+  .container {
+    padding-inline: 2rem;
+  }
+}
+
+@media (min-width: 1280px) {
+  .container {
+    padding-inline: 2.5rem;
+  }
+}

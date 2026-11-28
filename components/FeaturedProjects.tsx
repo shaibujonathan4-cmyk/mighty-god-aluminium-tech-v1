@@ -1,28 +1,17 @@
-const projects = [
-  {
-    title: "Modern Aluminium Window Installation",
-    category: "Aluminium Windows",
-    location: "Residential Project",
-    image: "/images/projects/project-01.jpg",
-    slug: "modern-aluminium-window-installation",
-  },
-  {
-    title: "Contemporary Aluminium Door",
-    category: "Aluminium Doors",
-    location: "Residential Project",
-    image: "/images/projects/project-02.jpg",
-    slug: "contemporary-aluminium-door",
-  },
-  {
-    title: "Frameless Glass Installation",
-    category: "Frameless Glass",
-    location: "Commercial Project",
-    image: "/images/projects/project-03.jpg",
-    slug: "frameless-glass-installation",
-  },
-];
+type FeaturedProject = {
+  id: string;
+  title: string;
+  slug: string;
+  category: string | null;
+  location: string | null;
+  image: string | null;
+};
 
-export default function FeaturedProjects() {
+export default function FeaturedProjects({
+  projects,
+}: {
+  projects: FeaturedProject[];
+}) {
   return (
     <section className="border-b border-[#2d2d2d] bg-[#111111]">
       <div className="container py-20 md:py-28">
@@ -45,49 +34,65 @@ export default function FeaturedProjects() {
           </a>
         </div>
 
-        <div className="mt-12 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-          {projects.map((project, index) => (
-            <a
-              key={project.slug}
-              href={`/projects/${project.slug}`}
-              className={`group block overflow-hidden border border-[#2d2d2d] bg-[#080808] transition duration-300 hover:-translate-y-1 hover:border-[#d4af37] ${
-                index === 0 ? "md:col-span-2 lg:col-span-1" : ""
-              }`}
-            >
-              <div className="relative aspect-[4/3] overflow-hidden">
-                <img
-                  src={project.image}
-                  alt={project.title}
-                  className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
-                />
+        {projects.length === 0 ? (
+          <p className="mt-12 text-sm text-[#888888]">
+            Projects will appear here soon.
+          </p>
+        ) : (
+          <div className="mt-12 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+            {projects.map((project, index) => (
+              <a
+                key={project.id}
+                href={`/projects/${project.slug}`}
+                className={`group block overflow-hidden border border-[#2d2d2d] bg-[#080808] transition duration-300 hover:-translate-y-1 hover:border-[#d4af37] ${
+                  index === 0 ? "md:col-span-2 lg:col-span-1" : ""
+                }`}
+              >
+                <div className="relative aspect-[4/3] overflow-hidden bg-[#151515]">
+                  {project.image ? (
+                    <img
+                      src={project.image}
+                      alt={project.title}
+                      className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                    />
+                  ) : (
+                    <div className="flex h-full w-full items-center justify-center text-xs uppercase tracking-[0.15em] text-[#555555]">
+                      No image yet
+                    </div>
+                  )}
 
-                <div className="absolute inset-0 bg-gradient-to-t from-[#080808]/80 via-transparent to-transparent" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#080808]/80 via-transparent to-transparent" />
 
-                <span className="absolute left-4 top-4 border border-white/20 bg-[#080808]/80 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.15em] text-white backdrop-blur-sm">
-                  {project.category}
-                </span>
-              </div>
-
-              <div className="p-5">
-                <div className="flex items-start justify-between gap-4">
-                  <div>
-                    <h3 className="text-lg font-semibold text-white transition group-hover:text-[#f1d36a]">
-                      {project.title}
-                    </h3>
-
-                    <p className="mt-2 text-xs uppercase tracking-[0.12em] text-[#707070]">
-                      {project.location}
-                    </p>
-                  </div>
-
-                  <span className="mt-1 text-lg text-[#707070] transition group-hover:translate-x-1 group-hover:text-[#d4af37]">
-                    →
-                  </span>
+                  {project.category && (
+                    <span className="absolute left-4 top-4 border border-white/20 bg-[#080808]/80 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.15em] text-white backdrop-blur-sm">
+                      {project.category}
+                    </span>
+                  )}
                 </div>
-              </div>
-            </a>
-          ))}
-        </div>
+
+                <div className="p-5">
+                  <div className="flex items-start justify-between gap-4">
+                    <div>
+                      <h3 className="text-lg font-semibold text-white transition group-hover:text-[#f1d36a]">
+                        {project.title}
+                      </h3>
+
+                      {project.location && (
+                        <p className="mt-2 text-xs uppercase tracking-[0.12em] text-[#707070]">
+                          {project.location}
+                        </p>
+                      )}
+                    </div>
+
+                    <span className="mt-1 text-lg text-[#707070] transition group-hover:translate-x-1 group-hover:text-[#d4af37]">
+                      →
+                    </span>
+                  </div>
+                </div>
+              </a>
+            ))}
+          </div>
+        )}
       </div>
     </section>
   );

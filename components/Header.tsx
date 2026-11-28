@@ -31,6 +31,9 @@ export default function Header() {
     loadLogo();
   }, []);
 
+  // Uploaded logos (often JPG with a white background) get a clean white chip
+  const chip = logoUrl ? "rounded-sm bg-white p-1" : "";
+
   return (
     <header className="sticky top-0 z-50 border-b border-[#2d2d2d] bg-[#080808]/95 backdrop-blur">
       <div className="container flex h-20 items-center justify-between">
@@ -38,13 +41,13 @@ export default function Header() {
           <img
             src={logoUrl || "/logo.svg"}
             alt="Mighty God Aluminium Tech"
-            className="hidden h-11 w-auto md:block"
+            className={`hidden h-12 w-auto object-contain md:block ${chip}`}
           />
 
           <img
             src={logoUrl || "/logo-mark.svg"}
             alt="Mighty God Aluminium Tech"
-            className="block h-10 w-auto md:hidden"
+            className={`block h-10 w-auto max-w-[180px] object-contain md:hidden ${chip}`}
           />
         </a>
 

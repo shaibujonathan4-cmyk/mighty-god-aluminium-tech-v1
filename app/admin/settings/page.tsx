@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import AdminSidebar from "@/components/AdminSidebar";
 import { supabase } from "@/lib/supabase";
+import { uploadToCloudinary } from "@/lib/cloudinary-upload";
 
 type Settings = {
   business_name: string;
@@ -121,34 +122,16 @@ export default function AdminSettingsPage() {
         return;
       }
 
-      const extension =
-        file.name.split(".").pop()?.toLowerCase() || "png";
+      try {
+        const uploaded = await uploadToCloudinary(file);
+        updateField("logo_url", uploaded.url);
 
-      const filePath = `logo-${crypto.randomUUID()}.${extension}`;
-
-      const { error: uploadError } = await supabase.storage
-        .from("site-assets")
-        .upload(filePath, file, {
-          cacheControl: "3600",
-          upsert: false,
-        });
-
-      if (uploadError) {
-        setError(uploadError.message);
-        return;
+        setMessage(
+          "Logo uploaded. Click Save Settings to apply it to the website."
+        );
+      } catch (err) {
+        setError(err instanceof Error ? err.message : "Upload failed");
       }
-
-      const {
-        data: { publicUrl },
-      } = supabase.storage
-        .from("site-assets")
-        .getPublicUrl(filePath);
-
-      updateField("logo_url", publicUrl);
-
-      setMessage(
-        "Logo uploaded. Click Save Settings to apply it to the website."
-      );
     } finally {
       setUploadingLogo(false);
     }
