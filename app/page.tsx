@@ -3,7 +3,6 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import Hero from "@/components/Hero";
 import TrustStrip from "@/components/TrustStrip";
-import ServicesSection from "@/components/ServicesSection";
 import FeaturedProjects from "@/components/FeaturedProjects";
 import WhyChooseUs from "@/components/WhyChooseUs";
 import CTASection from "@/components/CTASection";
@@ -67,7 +66,6 @@ export default async function Home() {
       <main>
         <Hero />
         <TrustStrip />
-        <ServicesSection />
         <FeaturedProjects projects={featuredProjects} />
         <WhyChooseUs />
         <CTASection />
